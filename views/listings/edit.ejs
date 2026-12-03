@@ -12,6 +12,7 @@
       class="form-control"
       required
     />
+    <div class="invalid-feedback">Enter correct title</div>
   </div>
 
   <div class="mb-3">
@@ -19,6 +20,9 @@
     <textarea name="listing[description]" class="form-control" required>
 <%=listing.description%></textarea
     >
+    <div class="invalid-feedback">
+      Please enter a description.
+    </div>
   </div>
 
   <div class="mb-3">
@@ -30,6 +34,7 @@
       class="form-control"
       required
     />
+    <div class="invalid-feedback">Please enter a valid image link</div>
   </div>
 
   <div class="row">
@@ -42,6 +47,7 @@
       class="form-control"
       required
     />
+    <div class="invalid-feedback">Enter price</div>
   </div>
 
   <div class="mb-3 col-md-8">
@@ -53,6 +59,7 @@
       class="form-control"
       required
     />
+    <div class="invalid-feedback">Enter correct location</div>
   </div>
   </div>
 
@@ -65,8 +72,10 @@
       class="form-control"
       required
     />
+    <div class="invalid-feedback">Enter correct country</div>
   </div>
   <button class="btn btn-dark edit-btn mt-3 mb-4">Edit</button>
 </form>
   </div>
 </div>
+<script src="/js/script.js"></script>
