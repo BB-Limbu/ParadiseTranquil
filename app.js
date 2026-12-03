@@ -52,14 +52,18 @@ app.get("/listings",async (req, res) =>{
  })
 
  //Create Route
- app.post("/listings", async(req, res) =>{
+ app.post("/listings", async(req, res, next) =>{
     //let {title, description, image, price, country, location} = req.body;
     /* let listing = await req.body.listing; */
     // new Listing(listing);
-    
-    const newListing = new Listing(req.body.listing);
+    try{
+        const newListing = new Listing(req.body.listing);
     await newListing.save();
     res.redirect("/listings");
+    }
+    catch(err){
+        next(err)
+    }
 })
 
 //Edit Route
@@ -96,6 +100,10 @@ app.delete("/listings/:id", async(req, res)=>{
 //     console.log("sample was saved");
 //     res.send("successful testing");
 // })
+
+app.use((err, req, res, next) =>{
+    res.send("something went wrong!")
+})
 
 app.listen(8080, () =>{
     console.log("server is running to port 8080");
