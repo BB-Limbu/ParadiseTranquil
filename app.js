@@ -7,6 +7,7 @@ const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate"); //ejs help to make multiple template/layout of same type
 const wrapAsync = require("./utils/wrapAsync.js");
 const ExpressError = require("./utils/expressError.js");
+const {listingSchema} = require("./schema.js");
 
 const MONGO_URL = "mongodb://127.0.0.1:27017/ParadiseTranquil";
 
@@ -61,13 +62,22 @@ app.get(
 app.post(
   "/listings",
   wrapAsync(async (req, res, next) => {
-    //let {title, description, image, price, country, location} = req.body;
-    /* let listing = await req.body.listing; */
-    // new Listing(listing);
+    /*
+    let {title, description, image, price, country, location} = req.body;
+     let listing = await req.body.listing; 
+     new Listing(listing);
     if (!req.body.listing) {
       throw new ExpressError(400, "Send valid data for listing");
     }
+      */
+     let result = listingSchema.validate(req.body);
+     console.log(result);
+     if(result.error){
+      throw new ExpressError(400, result.error);
+     }
     const newListing = new Listing(req.body.listing);
+
+    /*
     if(!newListing.title){
         throw new ExpressError(400, "Title is missing!");
     }
@@ -77,6 +87,9 @@ app.post(
      if(!newListing.location){
         throw new ExpressError(400, "Location is missing!");
     }
+        */
+
+    
     await newListing.save();
     res.redirect("/listings");
   }),
