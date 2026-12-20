@@ -8,6 +8,7 @@ const ejsMate = require("ejs-mate"); //ejs help to make multiple template/layout
 const wrapAsync = require("./utils/wrapAsync.js");
 const ExpressError = require("./utils/expressError.js");
 const {listingSchema} = require("./schema.js");
+const Review = require("./models/review.js");
 
 const MONGO_URL = "mongodb://127.0.0.1:27017/ParadiseTranquil";
 
@@ -137,6 +138,20 @@ app.delete(
     res.redirect("/listings");
   }),
 );
+
+//Reviews Post Route
+app.post("/listings/:id/reviews", async(req, res) =>{
+  let listing = await Listing.findById(req.params.id);
+  let newReview = new Review(req.body.review);
+  listing.reviews.push(newReview);
+
+  //save in DB
+  await newReview.save()
+  await listing.save()
+
+  console.log("new review saved");
+  res.redirect(`/listings/${listing._id}`);
+})
 
 // app.get("/testListing", async(req, res) =>{
 //     let sampleListing = new Listing({
