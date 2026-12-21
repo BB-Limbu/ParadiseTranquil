@@ -7,7 +7,7 @@ const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate"); //ejs help to make multiple template/layout of same type
 const wrapAsync = require("./utils/wrapAsync.js");
 const ExpressError = require("./utils/expressError.js");
-const {listingSchema} = require("./schema.js");
+const { listingSchema, reviewSchema } = require("./schema.js");
 const Review = require("./models/review.js");
 
 const MONGO_URL = "mongodb://127.0.0.1:27017/ParadiseTranquil";
@@ -35,15 +35,25 @@ app.get("/", (req, res) => {
   res.send("root is working");
 });
 
-const validateListing = (req, res, next) =>{
-  let {error} = listingSchema.validate(req.body);
-  if(error){
+const validateListing = (req, res, next) => {
+  let { error } = listingSchema.validate(req.body);
+  if (error) {
     let errMsg = error.details.map((el) => el.message).join(",");
     throw new ExpressError(400, errMsg);
-  }else{
+  } else {
     next();
   }
-}
+};
+
+const validateReview = (req, res, next) => {
+  let { error } = reviewSchema.validate(req.body);
+  if (error) {
+    let errMsg = error.details.map((el) => el.message).join(",");
+    throw new ExpressError(400, errMsg);
+  } else {
+    next();
+  }
+};
 
 //Index Route
 app.get(
@@ -71,7 +81,8 @@ app.get(
 
 //Create Route
 app.post(
-  "/listings", validateListing,
+  "/listings",
+  validateListing,
   wrapAsync(async (req, res, next) => {
     /*
     let {title, description, image, price, country, location} = req.body;
@@ -102,7 +113,6 @@ app.post(
     }
         */
 
-    
     await newListing.save();
     res.redirect("/listings");
   }),
@@ -120,7 +130,8 @@ app.get(
 
 //Update Route
 app.put(
-  "/listings/:id", validateListing,
+  "/listings/:id",
+  validateListing,
   wrapAsync(async (req, res) => {
     let { id } = req.params;
     await Listing.findByIdAndUpdate(id, { ...req.body.listing });
@@ -140,18 +151,18 @@ app.delete(
 );
 
 //Reviews Post Route
-app.post("/listings/:id/reviews", async(req, res) =>{
+app.post("/listings/:id/reviews", validateReview, wrapAsync (async (req, res) => {
   let listing = await Listing.findById(req.params.id);
   let newReview = new Review(req.body.review);
   listing.reviews.push(newReview);
 
   //save in DB
-  await newReview.save()
-  await listing.save()
+  await newReview.save();
+  await listing.save();
 
   console.log("new review saved");
   res.redirect(`/listings/${listing._id}`);
-})
+}));
 
 // app.get("/testListing", async(req, res) =>{
 //     let sampleListing = new Listing({
@@ -172,7 +183,7 @@ app.all("/{*splat}", (req, res, next) => {
 
 app.use((err, req, res, next) => {
   let { statusCode = 500, message = "Something went wrong!" } = err;
-  res.status(statusCode).render("error.ejs", {message});
+  res.status(statusCode).render("error.ejs", { message });
   //res.status(statusCode).send(message);
 });
 
