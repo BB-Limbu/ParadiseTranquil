@@ -4,8 +4,12 @@ const mongoose = require("mongoose");
 const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate"); //ejs help to make multiple template/layout of same type
-const wrapAsync = require("./utils/wrapAsync.js");
+const ExpressError = require("./utils/expressError.js");
+
 const listings = require("./routes/listing.js")
+
+const reviews = require("./routes/review.js");
+
 
 
 const MONGO_URL = "mongodb://127.0.0.1:27017/ParadiseTranquil";
@@ -33,49 +37,9 @@ app.get("/", (req, res) => {
   res.send("root is working");
 });
 
-const validateReview = (req, res, next) => {
-  let { error } = reviewSchema.validate(req.body);
-  if (error) {
-    let errMsg = error.details.map((el) => el.message).join(",");
-    throw new ExpressError(400, errMsg);
-  } else {
-    next();
-  }
-};
 
 app.use("/listings", listings);
-
-
-// Post Review Route
-app.post(
-  "/listings/:id/reviews",
-  validateReview,
-  wrapAsync(async (req, res) => {
-    let listing = await Listing.findById(req.params.id);
-    let newReview = new Review(req.body.review);
-    listing.reviews.push(newReview);
-
-    //save in DB
-    await newReview.save();
-    await listing.save();
-    res.redirect(`/listings/${listing._id}`);
-  }),
-);
-
-//Delete Review Route
-
-app.delete(
-  "/listings/:id/reviews/:reviewId",
-  wrapAsync(async (req, res) => {
-    let { id, reviewId } = req.params;
-    let data = await Listing.findByIdAndUpdate(id, {
-      $pull: { reviews: reviewId },
-    });
-    let result = await Review.findByIdAndDelete(reviewId);
-    console.log(result);
-    res.redirect(`/listings/${id}`);
-  }),
-);
+app.use("/listings/:id/reviews", reviews)
 
 // app.get("/testListing", async(req, res) =>{
 //     let sampleListing = new Listing({
