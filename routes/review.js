@@ -1,10 +1,11 @@
 const express = require("express");
-const router = express.Router(); //creating router object
+const router = express.Router({mergeParams : true}); //creating router object
 
 const wrapAsync = require("../utils/wrapAsync.js");
 const ExpressError = require("../utils/expressError.js");
 const { reviewSchema } = require("../schema.js");
 const Listing = require("../models/listing.js");
+const Review = require("../models/review.js");
 
 
 
