@@ -1,5 +1,5 @@
 const express = require("express");
-const router = express.Router({mergeParams : true}); //creating router object
+const router = express.Router({mergeParams : true}); //creating router object -->mergeParams : true is from parent to child
 
 const wrapAsync = require("../utils/wrapAsync.js");
 const ExpressError = require("../utils/expressError.js");

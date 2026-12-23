@@ -7,7 +7,6 @@ const ejsMate = require("ejs-mate"); //ejs help to make multiple template/layout
 const ExpressError = require("./utils/expressError.js");
 
 const listings = require("./routes/listing.js")
-
 const reviews = require("./routes/review.js");
 
 
