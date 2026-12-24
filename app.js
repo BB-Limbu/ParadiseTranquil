@@ -5,6 +5,7 @@ const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate"); //ejs help to make multiple template/layout of same type
 const ExpressError = require("./utils/expressError.js");
+const session = require(express-session);
 
 const listings = require("./routes/listing.js")
 const reviews = require("./routes/review.js");
@@ -31,6 +32,21 @@ app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
+
+
+//Cookies
+const sessionOption = {
+  secret : "mysecretforcookies",
+  resave : false,
+  saveUninitialized : true,
+  cookie: {
+    expires :Date.now() + 7 * 24 * 60 * 60 * 1000,
+    maxAge : 7 * 24 * 60 * 60 * 1000,
+    httpOnly : true
+  }
+}
+
+app.use(session(sessionOption));
 
 app.get("/", (req, res) => {
   res.send("root is working");
