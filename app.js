@@ -5,7 +5,8 @@ const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate"); //ejs help to make multiple template/layout of same type
 const ExpressError = require("./utils/expressError.js");
-const session = require(express-session);
+const session = require("express-session");
+const flash = require("connect-flash");
 
 const listings = require("./routes/listing.js")
 const reviews = require("./routes/review.js");
@@ -46,11 +47,19 @@ const sessionOption = {
   }
 }
 
-app.use(session(sessionOption));
 
 app.get("/", (req, res) => {
   res.send("root is working");
-});
+}); 
+
+app.use(session(sessionOption));
+app.use(flash());
+
+app.use((req, res, next) =>{
+  res.locals.success = req.flash("success");
+  next();
+})
+
 
 
 app.use("/listings", listings);
