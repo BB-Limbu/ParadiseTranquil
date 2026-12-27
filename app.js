@@ -73,12 +73,18 @@ app.use((req, res, next) =>{
 })
 
 app.get("/demouser", async(req, res) =>{
-  let fakeUser = new User({
-    email : "rhul@gmail.com",
-    user : "pankaj"
-  })
-  let registeredUser = await User.register(fakeUser, "helloworld");
-  res.send(registeredUser);
+  try {
+    let fakeUser = new User({
+      email: "rhul@gmail.com",
+      username: "pankaj"
+    });
+
+    let registeredUser = await User.register(fakeUser, "helloworld");
+
+    res.send(registeredUser);
+  } catch (err) {
+    res.status(400).send(err.message);
+  }
 })
 
 app.use("/listings", listings);
