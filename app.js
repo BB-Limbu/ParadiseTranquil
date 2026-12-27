@@ -9,7 +9,7 @@ const session = require("express-session");
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
-const User = require(".models/user.js");
+const User = require("./models/user.js");
 
 const listings = require("./routes/listing.js")
 const reviews = require("./routes/review.js");
@@ -72,7 +72,14 @@ app.use((req, res, next) =>{
   next();
 })
 
-
+app.get("/demouser", async(req, res) =>{
+  let fakeUser = new User({
+    email : "rhul@gmail.com",
+    user : "pankaj"
+  })
+  let registeredUser = await User.register(fakeUser, "helloworld");
+  res.send(registeredUser);
+})
 
 app.use("/listings", listings);
 app.use("/listings/:id/reviews", reviews)
