@@ -11,10 +11,9 @@ const passport = require("passport");
 const LocalStrategy = require("passport-local");
 const User = require("./models/user.js");
 
-const listings = require("./routes/listing.js")
-const reviews = require("./routes/review.js");
-
-
+const listingRouter = require("./routes/listing.js");
+const reviewRouter = require("./routes/review.js");
+const userRouter = require("./routes/user.js");
 
 const MONGO_URL = "mongodb://127.0.0.1:27017/ParadiseTranquil";
 
@@ -37,23 +36,21 @@ app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 
-
 //Cookies
 const sessionOption = {
-  secret : "mysecretforcookies",
-  resave : false,
-  saveUninitialized : true,
+  secret: "mysecretforcookies",
+  resave: false,
+  saveUninitialized: true,
   cookie: {
-    expires :Date.now() + 7 * 24 * 60 * 60 * 1000,
-    maxAge : 7 * 24 * 60 * 60 * 1000,
-    httpOnly : true
-  }
-}
-
+    expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    httpOnly: true,
+  },
+};
 
 app.get("/", (req, res) => {
   res.send("root is working");
-}); 
+});
 
 app.use(session(sessionOption));
 app.use(flash());
@@ -61,22 +58,22 @@ app.use(flash());
 //authenticate user login/signup
 app.use(passport.initialize());
 app.use(passport.session());
-passport.use(new LocalStrategy(User.authenticate()))
+passport.use(new LocalStrategy(User.authenticate()));
 
 passport.serializeUser(User.serializeUser());
-passport.deserializeUser(User.deserializeUser())
+passport.deserializeUser(User.deserializeUser());
 
-app.use((req, res, next) =>{
+app.use((req, res, next) => {
   res.locals.success = req.flash("success");
   res.locals.error = req.flash("error");
   next();
-})
+});
 
-app.get("/demouser", async(req, res) =>{
+app.get("/demouser", async (req, res) => {
   try {
     let fakeUser = new User({
       email: "rhul@gmail.com",
-      username: "pankaj"
+      username: "pankaj",
     });
 
     let registeredUser = await User.register(fakeUser, "helloworld");
@@ -85,10 +82,11 @@ app.get("/demouser", async(req, res) =>{
   } catch (err) {
     res.status(400).send(err.message);
   }
-})
+});
 
-app.use("/listings", listings);
-app.use("/listings/:id/reviews", reviews)
+app.use("/listings", listingRouter);
+app.use("/listings/:id/reviews", reviewRouter);
+app.use("/", userRouter);
 
 // app.get("/testListing", async(req, res) =>{
 //     let sampleListing = new Listing({
@@ -102,7 +100,6 @@ app.use("/listings/:id/reviews", reviews)
 //     console.log("sample was saved");
 //     res.send("successful testing");
 // })
-
 
 app.all("/{*splat}", (req, res, next) => {
   next(new ExpressError(404, "Page Not Found!"));
