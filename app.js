@@ -1,3 +1,10 @@
+process.on("warning", (warning) => {
+  if (warning.code === "DEP0044") {
+    console.log("\n===== DEPRECATION TRACE =====");
+    console.log(warning.stack);
+  }
+});
+
 const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
@@ -69,20 +76,20 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get("/demouser", async (req, res) => {
-  try {
-    let fakeUser = new User({
-      email: "rhul@gmail.com",
-      username: "pankaj",
-    });
+// app.get("/demouser", async (req, res) => {
+//   try {
+//     let fakeUser = new User({
+//       email: "rhul@gmail.com",
+//       username: "pankaj",
+//     });
 
-    let registeredUser = await User.register(fakeUser, "helloworld");
+//     let registeredUser = await User.register(fakeUser, "helloworld");
 
-    res.send(registeredUser);
-  } catch (err) {
-    res.status(400).send(err.message);
-  }
-});
+//     res.send(registeredUser);
+//   } catch (err) {
+//     res.status(400).send(err.message);
+//   }
+// });
 
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
