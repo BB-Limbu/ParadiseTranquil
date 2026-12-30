@@ -27,6 +27,11 @@ router.get(
 
 //New Route
 router.get("/new", (req, res) => {
+  console.log(req.user);
+  if(!req.isAuthenticated()){
+    req.flash("error", "you must login to create new listing!");
+   return res.redirect("/login");
+  }
   res.render("listings/new.ejs");
 });
 
